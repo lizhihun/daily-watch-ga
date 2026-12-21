@@ -1,0 +1,29 @@
+name: daily-watch
+
+on:
+  schedule:
+    - cron: "0 15 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install deps
+        run: npm install --omit=dev
+
+      - name: Run watcher
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          STATE_FILE: .state.json
+        run: node watch.js
